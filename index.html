@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Web Developer Assignment</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 40px; }
+    .tab { display: none; }
+    .tab.active { display: block; }
+    button { margin: 10px; padding: 10px; }
+  </style>
+</head>
+<body>
+  <h1>Web Developer Assignment</h1>
+
+  <!-- Tab Navigation -->
+  <button onclick="showTab('home')">Home</button>
+  <button onclick="showTab('form')">Form</button>
+  <button onclick="showTab('api')">API</button>
+
+  <!-- Tabs -->
+  <div id="home" class="tab active">
+    <h2>Welcome Tab</h2>
+    <p>This is the Home tab.</p>
+  </div>
+
+  <div id="form" class="tab">
+    <h2>Form Tab</h2>
+    <form id="myForm">
+      <input type="text" name="name" placeholder="Enter Name" required />
+      <input type="email" name="email" placeholder="Enter Email" required />
+      <button type="submit">Submit</button>
+    </form>
+    <p id="formResponse"></p>
+  </div>
+
+  <div id="api" class="tab">
+    <h2>API Data</h2>
+    <button onclick="fetchMessage()">Get Message</button>
+    <p id="apiResponse"></p>
+  </div>
+
+  <script>
+    function showTab(tabId) {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.getElementById(tabId).classList.add('active');
+    }
+
+    // Form submit
+    document.getElementById("myForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const formData = {
+        name: e.target.name.value,
+        email: e.target.email.value
+      };
+      const res = await fetch("http://localhost:5000/api/submit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(formData)
+      });
+      const data = await res.json();
+      document.getElementById("formResponse").innerText = "✅ " + data.status + " - " + JSON.stringify(data.data);
+    });
+
+    // API fetch
+    async function fetchMessage() {
+      const res = await fetch("http://localhost:5000/api/message");
+      const data = await res.json();
+      document.getElementById("apiResponse").innerText = "📩 " + data.message;
+    }
+  </script>
+</body>
+</html>
